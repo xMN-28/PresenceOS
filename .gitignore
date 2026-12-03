@@ -1,0 +1,25 @@
+/.deps/
+/build/
+/dist/
+/models/*.onnx
+/.vs/
+/ui/fluent/bin/
+/ui/fluent/obj/
+
+
+# Local state, credentials, and IDE output
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.pfx
+*.p12
+*.log
+*.user
+*.suo
+.vscode/
+.idea/

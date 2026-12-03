@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="20CA4FF0-7853-4386-BB20-71933FECDCB8" Name="PresenceOS" Language="1033" Version="0.2.1"
+           Manufacturer="PresenceOS"
+           UpgradeCode="74EDAF23-6C5B-47D4-A0D5-FA87B627CC27">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited"
+             Description="PresenceOS for Windows 11 x64"/>
+    <MajorUpgrade DowngradeErrorMessage="A newer version of PresenceOS is already installed."/>
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high"/>
+    <Property Id="ARPNOMODIFY" Value="1"/>
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="Programs" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="PresenceOS">
+            <Directory Id="ModelDir" Name="models"/>
+            <Directory Id="DocsDir" Name="docs"/>
+            <Directory Id="FluentDir" Name="fluent"/>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder"/>
+    </Directory>
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="ApplicationFiles" Guid="CF56374B-049F-4861-B752-6031A5A465D1" Win64="yes">
+        <RegistryValue Root="HKCU" Key="Software\PresenceOS\Installer" Name="InstallDirectory"
+                       Type="string" Value="[INSTALLFOLDER]" KeyPath="yes"/>
+        <File Id="MainExe" Source="$(var.Stage)\PresenceOS.exe"/>
+        <File Id="PresenceIcon" Source="$(var.Stage)\presence.ico"/>
+        <File Id="RecoveryExe" Source="$(var.Stage)\PresenceOSRecovery.exe"/>
+        <File Id="OpenCV" Source="$(var.Stage)\opencv_world4130.dll"/>
+        <File Id="CppRuntime" Source="$(var.Stage)\msvcp140.dll"/>
+        <File Id="ConcRuntime" Source="$(var.Stage)\concrt140.dll"/>
+        <File Id="VcRuntime" Source="$(var.Stage)\vcruntime140.dll"/>
+        <File Id="VcRuntime1" Source="$(var.Stage)\vcruntime140_1.dll"/>
+        <RemoveFolder Id="RemoveInstallFolder" On="uninstall"/>
+        <RemoveFolder Id="RemoveEmptyProgramsFolder" Directory="Programs" On="uninstall"/>
+      </Component>
+      <Component Id="RegisterStartup" Guid="A77D1751-CC52-44CD-AF18-F114D0AA8D96" Win64="yes">
+        <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="PresenceOS"
+                       Type="string" Value="&quot;[INSTALLFOLDER]PresenceOS.exe&quot; --startup" KeyPath="yes"/>
+      </Component>
+    </DirectoryRef>
+    <DirectoryRef Id="ModelDir">
+      <Component Id="Models" Guid="6E331DFB-4956-4B27-8224-D7B3568B6B0F" Win64="yes">
+        <RegistryValue Root="HKCU" Key="Software\PresenceOS\Installer" Name="Models"
+                       Type="integer" Value="1" KeyPath="yes"/>
+        <File Id="YuNet" Source="$(var.Stage)\models\face_detection_yunet_2023mar.onnx"/>
+        <File Id="YuNetLicense" Source="$(var.Stage)\models\face_detection_yunet_2023mar.onnx.LICENSE.txt"/>
+        <File Id="SFace" Source="$(var.Stage)\models\face_recognition_sface_2021dec_int8.onnx"/>
+        <File Id="SFaceLicense" Source="$(var.Stage)\models\face_recognition_sface_2021dec_int8.onnx.LICENSE.txt"/>
+        <File Id="Person" Source="$(var.Stage)\models\object_detection_nanodet_2022nov_int8bq.onnx"/>
+        <File Id="PersonLicense" Source="$(var.Stage)\models\object_detection_nanodet_2022nov_int8bq.onnx.LICENSE.txt"/>
+        <File Id="Liveness" Source="$(var.Stage)\models\anti-spoof-mn3.onnx"/>
+        <File Id="LivenessLicense" Source="$(var.Stage)\models\anti-spoof-mn3.onnx.LICENSE.txt"/>
+        <RemoveFolder Id="RemoveModelDir" On="uninstall"/>
+      </Component>
+    </DirectoryRef>
+    <DirectoryRef Id="DocsDir">
+      <Component Id="Guides" Guid="BF05A50F-B629-4F09-8CE8-CDA5B4189AAF" Win64="yes">
+        <RegistryValue Root="HKCU" Key="Software\PresenceOS\Installer" Name="Docs"
+                       Type="integer" Value="1" KeyPath="yes"/>
+        <File Id="Readme" Source="$(var.Stage)\docs\README.md"/>
+        <File Id="Architecture" Source="$(var.Stage)\docs\architecture.md"/>
+        <File Id="Validation" Source="$(var.Stage)\docs\validation.md"/>
+        <File Id="Security" Source="$(var.Stage)\docs\security.md"/>
+        <File Id="OpenCVLicense" Source="$(var.Stage)\docs\OpenCV-LICENSE.txt"/>
+        <RemoveFolder Id="RemoveDocsDir" On="uninstall"/>
+      </Component>
+    </DirectoryRef>
+    <DirectoryRef Id="ProgramMenuFolder">
+      <Component Id="StartMenu" Guid="30C7CF5C-A2ED-4AA0-8A48-332AF555149B" Win64="yes">
+        <Shortcut Id="StartMenuShortcut" Name="PresenceOS" Description="Open PresenceOS settings"
+                  Target="[INSTALLFOLDER]PresenceOS.exe" WorkingDirectory="INSTALLFOLDER"/>
+        <RegistryValue Root="HKCU" Key="Software\PresenceOS\Installer" Name="StartMenu"
+                       Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+    </DirectoryRef>
+    <Feature Id="Complete" Title="PresenceOS" Level="1">
+      <ComponentRef Id="ApplicationFiles"/>
+      <ComponentRef Id="RegisterStartup"/>
+      <ComponentRef Id="Models"/>
+      <ComponentRef Id="Guides"/>
+      <ComponentRef Id="StartMenu"/>
+      <ComponentGroupRef Id="FluentUi"/>
+    </Feature>
+    <CustomAction Id="StopEngine" FileKey="MainExe" ExeCommand="--stop" Execute="deferred"
+                  Impersonate="yes" Return="check"/>
+    <InstallExecuteSequence>
+      <Custom Action="StopEngine" Before="RemoveFiles">Installed AND REMOVE~="ALL"</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>
